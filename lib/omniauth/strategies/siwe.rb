@@ -7,12 +7,12 @@ module OmniAuth
       option :uid_field, :eth_account
 
       uid do
-        request.params[options.uid_field.to_s]
+        @verified_address
       end
 
       info do
         {
-          name: request.params[options.uid_field.to_s],
+          name: @verified_address,
           image: request.params['eth_avatar']
         }
       end
@@ -50,6 +50,12 @@ module OmniAuth
         end
 
         return fail!(failure_reason) if failure_reason
+
+        eth_account = request.params[options.uid_field.to_s].to_s
+        unless siwe_message.address.to_s.casecmp?(eth_account)
+          return fail!(:invalid_account)
+        end
+        @verified_address = siwe_message.address
 
         super
       end
